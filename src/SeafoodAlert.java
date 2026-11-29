@@ -1,0 +1,23 @@
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.HttpRequest;
+import java.net.http.HttpResponse;
+
+void main() throws Exception {
+
+    // 1. Making the HttpClient which would be the equivalent of you opening up a browser window 
+    HttpClient client = HttpClient.newHttpClient();
+
+    // 2. build the request which would be the equivalent of you entering the url: https://api.hfs.purdue.edu/menus/v2/locations/Wiley/2026-11-30
+    HttpRequest request = HttpRequest.newBuilder().uri(URI.create("https://api.hfs.purdue.edu/menus/v2/locations/Wiley/2026-11-30")).build();
+    //URI = Uniform resource identifier (Java's web address)
+    
+    // 3. send it and store the response which would be the equivalent of you pressing enter and waiting 
+    HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
+    //Actually pressing enter and specifying you want it as a string
+
+    // 4. print the status code, then the body equivalent to reading webpage.
+    IO.println(response.statusCode()); //200 is working well; 404 is error not found, 500 is purdue server down etc
+    IO.println(response.body()); //the actual contents of the JSON data/webpage you see
+
+}
