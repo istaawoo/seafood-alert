@@ -18,7 +18,7 @@ void main(String[] args) throws Exception {
         days = 7;
     }
 
-    for (int d = 0; d < days; d++) {
+    for (int d = 0; d < days; d++) {    
         String date = LocalDate.now().plusDays(d).toString();
         boolean foundAny = false;
         IO.println("=== " + date + " ===");

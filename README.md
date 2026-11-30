@@ -95,6 +95,7 @@ The original plan required sending the results to Telegram  and having a complex
 - [x] Check all five dining courts
 - [x] Handle closed courts, unavailable menus, and no internet
 - [x] Weekly lookahead with the `week` argument (Schedule feature)
+- [ ] Screen unwanted results that made it through
 - [ ] Send results to my phone with a Telegram bot
 - [ ] Skip items I've already been told about (notified.txt)
 - [ ] Run automatically every morning with Windows Task Scheduler
@@ -103,4 +104,4 @@ The original plan required sending the results to Telegram  and having a complex
 
 ## Demo
 
-[YouTube link goes here after upload]
+[Video walkthrough on YouTube](https://www.youtube.com/watch?v=YaqhYZk3NA0)
