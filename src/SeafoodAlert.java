@@ -10,7 +10,7 @@ void main() throws Exception {
     HttpClient client = HttpClient.newHttpClient();
 
     // 2. build the request which would be the equivalent of you entering the url: https://api.hfs.purdue.edu/menus/v2/locations/Wiley/2026-11-30
-    HttpRequest request = HttpRequest.newBuilder().uri(URI.create("https://api.hfs.purdue.edu/menus/v2/locations/Wiley/2026-11-30")).header("Accept", "application/json").build();
+    HttpRequest request = HttpRequest.newBuilder().uri(URI.create("https://api.hfs.purdue.edu/menus/v2/locations/Hillenbrand/2026-11-30")).header("Accept", "application/json").build();
     //URI = Uniform resource identifier (Java's web address)
     //One interesting thing that I encountered was adding the `.header accept, application/json`. That syntax was necessary because if you actually go to the website (the URL that I mentioned), it will give you an XML file, and our code is built on JSON. The server picks the format by itself, and the browser gets XML. That's why we need this line of code to specifically specify that we want JSON. 
     
@@ -28,7 +28,18 @@ void main() throws Exception {
     for (Meal m : menu.Meals) {
         for (Station s : m.Stations) {
             for (Item i : s.Items) {
-                IO.println(m.Name + " | " + s.Name + " | " + i.Name);
+                if (i.Allergens == null) continue;
+
+                boolean isSeafood = false;
+                for (Allergen a : i.Allergens) {
+                    if (a.Value && (a.Name.equals("Fish") || a.Name.equals("Shellfish"))) {
+                        isSeafood = true;
+                    }
+                }
+
+                if (isSeafood) {
+                    IO.println(m.Name + " | " + s.Name + " | " + i.Name);
+                }
             }
         }
     }
