@@ -8,7 +8,7 @@ import java.time.LocalDate;
 
 void main() throws Exception {
 
-    // 1. Making the HttpClient which would be the equivalent of you opening up a browser window 
+    // One client is reused for every request: all five courts and every ingredient lookup
     HttpClient client = HttpClient.newHttpClient();
 
     String[] courts = {"Wiley", "Earhart", "Ford", "Hillenbrand", "Windsor"};
@@ -17,12 +17,11 @@ void main() throws Exception {
     boolean foundAny = false;
 
     for (String court : courts) { 
-        // 2. build the request which would be the equivalent of you entering the url: https://api.hfs.purdue.edu/menus/v2/locations/Wiley/2026-11-30
+        // Ask for JSON explicitly. Without this header the API picks the format, and browsers get XML
+
         HttpRequest request = HttpRequest.newBuilder().uri(URI.create("https://api.hfs.purdue.edu/menus/v2/locations/" + court + "/" + today)).header("Accept", "application/json").build();
-        //URI = Uniform resource identifier (Java's web address)
-        //One interesting thing that I encountered was adding the `.header accept, application/json`. That syntax was necessary because if you actually go to the website (the URL that I mentioned), it will give you an XML file, and our code is built on JSON. The server picks the format by itself, and the browser gets XML. That's why we need this line of code to specifically specify that we want JSON. 
         
-        // 3. send it and store the response which would be the equivalent of you pressing enter and waiting 
+        
         HttpResponse<String> response;
         try {
             response = client.send(request, HttpResponse.BodyHandlers.ofString());
@@ -38,12 +37,13 @@ void main() throws Exception {
         }
 
         Menu menu = new Gson().fromJson(response.body(), Menu.class);
+        // Closed courts (like over break) come back with no meals
         if (menu.Meals == null) continue;
-        //Make a menu that uses Gson to translate from Json who first needs the raw text and the blueprint class to fill into
 
         for (Meal m : menu.Meals) {
             for (Station s : m.Stations) {
                 for (Item i : s.Items) {
+                    // Items without posted nutrition data have no allergen list, so they can't be confirmed as seafood
                     if (i.Allergens == null) continue;
 
                     boolean isSeafood = false;
@@ -54,10 +54,12 @@ void main() throws Exception {
                     }
 
                     if (isSeafood) {
+                        // Seafood can still be cooked with chicken base or other meat, so check the actual ingredients
                         HttpRequest itemIngredientRequest = HttpRequest.newBuilder().uri(URI.create("https://api.hfs.purdue.edu/menus/v2/items/" + i.ID)).header("Accept", "application/json").build();
                         HttpResponse<String> itemIngredientResponse = client.send(itemIngredientRequest, HttpResponse.BodyHandlers.ofString());
                         ItemDetails details = new Gson().fromJson(itemIngredientResponse.body(), ItemDetails.class);
-                        
+
+                        // No ingredients posted means we can't confirm it's meat-free, so skip it
                         if (details.Ingredients == null) continue;
                         boolean hasMeat = false;
 
