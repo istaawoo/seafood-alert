@@ -1,3 +1,4 @@
+import com.google.gson.Gson;
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
@@ -19,6 +20,17 @@ void main() throws Exception {
 
     // 4. print the status code, then the body equivalent to reading webpage.
     IO.println(response.statusCode()); //200 is working well; 404 is error not found, 500 is purdue server down etc
-    IO.println(response.body()); //the actual contents of the JSON data/webpage you see
+    //IO.println(response.body()); //the actual contents of the JSON data/webpage you see
+
+    Menu menu = new Gson().fromJson(response.body(), Menu.class);
+    //Make a menu that uses Gson to translate from Json who first needs the raw text and the blueprint class to fill into
+
+    for (Meal m : menu.Meals) {
+        for (Station s : m.Stations) {
+            for (Item i : s.Items) {
+                IO.println(m.Name + " | " + s.Name + " | " + i.Name);
+            }
+        }
+    }
 
 }
