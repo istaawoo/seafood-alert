@@ -1,0 +1,3 @@
+class ItemDetails {
+    String Ingredients;
+}

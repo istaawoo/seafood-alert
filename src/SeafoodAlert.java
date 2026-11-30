@@ -38,7 +38,23 @@ void main() throws Exception {
                 }
 
                 if (isSeafood) {
-                    IO.println(m.Name + " | " + s.Name + " | " + i.Name);
+                    HttpRequest itemIngredientRequest = HttpRequest.newBuilder().uri(URI.create("https://api.hfs.purdue.edu/menus/v2/items/" + i.ID)).header("Accept", "application/json").build();
+                    HttpResponse<String> itemIngredientResponse = client.send(itemIngredientRequest, HttpResponse.BodyHandlers.ofString());
+                    ItemDetails details = new Gson().fromJson(itemIngredientResponse.body(), ItemDetails.class);
+                    
+                    if (details.Ingredients == null) continue;
+                    String[] meatWords = {"chicken", "beef", "pork", "turkey", "bacon", "ham", "gelatin", "lard"};
+                    boolean hasMeat = false;
+
+                    for (String meats : meatWords) {
+                        if (details.Ingredients.toLowerCase().contains(meats)) {
+                            hasMeat = true;
+                        }
+                    }
+                
+                    if (!hasMeat) { 
+                        IO.println(m.Name + " | " + s.Name + " | " + i.Name);
+                    }
                 }
             }
         }
