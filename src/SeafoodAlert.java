@@ -1,3 +1,4 @@
+import java.io.IOException;
 import com.google.gson.Gson;
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -11,6 +12,7 @@ void main() throws Exception {
     HttpClient client = HttpClient.newHttpClient();
 
     String[] courts = {"Wiley", "Earhart", "Ford", "Hillenbrand", "Windsor"};
+    String[] meatWords = {"chicken", "beef", "pork", "turkey", "bacon", "ham", "gelatin", "lard"};
     String today = LocalDate.now().toString();
     boolean foundAny = false;
 
@@ -21,12 +23,19 @@ void main() throws Exception {
         //One interesting thing that I encountered was adding the `.header accept, application/json`. That syntax was necessary because if you actually go to the website (the URL that I mentioned), it will give you an XML file, and our code is built on JSON. The server picks the format by itself, and the browser gets XML. That's why we need this line of code to specifically specify that we want JSON. 
         
         // 3. send it and store the response which would be the equivalent of you pressing enter and waiting 
-        HttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());
-        //Actually pressing enter and specifying you want it as a string
+        HttpResponse<String> response;
+        try {
+            response = client.send(request, HttpResponse.BodyHandlers.ofString());
+        } catch (IOException e) {
+            IO.println("Could not reach Purdue's dining API. Check your internet connection.");
+            return;
+        }
 
-        // 4. print the status code, then the body equivalent to reading webpage.
-        //IO.println(response.statusCode()); //200 is working well; 404 is error not found, 500 is purdue server down etc
-        //IO.println(response.body()); //the actual contents of the JSON data/webpage you see
+
+        if (response.statusCode() != 200) {
+           IO.println(court + ": menu unavailable (status " + response.statusCode() + ")");
+           continue;
+        }
 
         Menu menu = new Gson().fromJson(response.body(), Menu.class);
         if (menu.Meals == null) continue;
@@ -50,17 +59,16 @@ void main() throws Exception {
                         ItemDetails details = new Gson().fromJson(itemIngredientResponse.body(), ItemDetails.class);
                         
                         if (details.Ingredients == null) continue;
-                        String[] meatWords = {"chicken", "beef", "pork", "turkey", "bacon", "ham", "gelatin", "lard"};
                         boolean hasMeat = false;
 
                         for (String meats : meatWords) {
                             if (details.Ingredients.toLowerCase().contains(meats)) {
                                 hasMeat = true;
-                                foundAny = true;
                             }
                         }
                     
                         if (!hasMeat) { 
+                            foundAny = true;
                             IO.println(court + " | " + m.Name + " | " + s.Name + " | " + i.Name);
                         }
                     }
